@@ -90,13 +90,15 @@ python3 -m pytest -q
 4. 进 Actions 页面手动运行一次 `daily-etf-flow`。手动运行不校验“数据日期 = 今天”，方便测试；定时运行只在最新份额日期等于当天时发送，周末/节假日或数据未更新时自动跳过。
 5. 收到测试消息后保持默认 cron 即可。若交易所披露更晚，把 cron 从 `0 14 * * 1-5` 往后挪（例如 `0 15 * * 1-5`），或手动重跑。
 
-工作区里的项目已经初始化为 git 仓库（`main` 分支），在 GitHub 新建空仓库后：
+当前开发环境里的项目已经初始化为 git 仓库（`main` 分支）。在 GitHub 新建空仓库后：
 
 ```bash
 cd /root/workspace/etf_flow_monitor
 git remote add origin <你的仓库地址>
 git push -u origin main
 ```
+
+如果你拿到的是解压后的源码包、目录里没有 `.git`，先在项目根目录执行 `git init -b main` 再走上面的 push。
 
 本地预览（不发送）：
 
