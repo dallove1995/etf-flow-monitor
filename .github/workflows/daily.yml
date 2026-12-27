@@ -1,6 +1,15 @@
 name: daily-etf-flow
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily.yml"
+      - "data/seed_cache/**"
+      - "etf_monitor/**"
+      - "config.json"
+      - "labels.csv"
+      - "requirements.txt"
   schedule:
     # GitHub Actions cron 使用 UTC；14:00 UTC = 22:00 Asia/Shanghai
     - cron: "0 14 * * 1-5"
@@ -38,6 +47,12 @@ jobs:
           key: etf-cache-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             etf-cache-${{ runner.os }}-
+
+      - name: Seed historical cache
+        run: |
+          if [ -d data/seed_cache ]; then
+            cp -rn data/seed_cache/. real_data/cache/
+          fi
 
       - name: Install dependencies
         run: pip install -r requirements.txt
