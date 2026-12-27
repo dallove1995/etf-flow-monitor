@@ -311,7 +311,7 @@ def _cached_series(
     frame = None
     if path.exists():
         frame = pd.read_csv(path, parse_dates=["date"])
-        if not frame.empty and frame["date"].max() >= end - pd.Timedelta(days=7):
+        if not frame.empty and frame["date"].max() >= end:
             return frame
     if verbose:
         print(f"[系列] 抓取 {label}")

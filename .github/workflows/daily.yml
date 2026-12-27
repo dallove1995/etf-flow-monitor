@@ -110,6 +110,7 @@ jobs:
           retention-days: 14
 
       - name: Send WeCom summary
+        if: github.event_name != 'push'
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: |

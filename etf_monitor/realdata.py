@@ -119,12 +119,13 @@ def build_real_panel(
 
     nav_frames = {}
     quote_frames = {}
+    last_trade_date = calendar[-1]
     for code in codes:
         nav_frames[code] = fetch_nav(
-            code, cache_dir, start_ts, end_ts, verbose=verbose
+            code, cache_dir, start_ts, last_trade_date, verbose=verbose
         )
         quote_frames[code] = fetch_quote(
-            code, cache_dir, start_ts, end_ts, verbose=verbose
+            code, cache_dir, start_ts, last_trade_date, verbose=verbose
         )
 
     rows = []
