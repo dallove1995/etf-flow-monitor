@@ -74,6 +74,8 @@ python3 -m pytest -q
 
 ## GitHub Actions 每日推送企业微信
 
+第一次部署可以看这篇逐步教程：[保姆级教程：GitHub + 企业微信](docs/GITHUB_WECOM_SETUP.md)。
+
 已内置 `.github/workflows/daily.yml`：
 
 - 每周一至周五 **22:00（北京时间，14:00 UTC）** 自动抓取、计算、汇总并推送；
@@ -86,6 +88,7 @@ python3 -m pytest -q
 
 1. 把项目推送到 GitHub（公开仓库一般不计 Actions 分钟；私有仓库会消耗免费额度）。
 2. 在企业微信群里添加「群机器人」，复制 webhook 地址（含 key，**不要提交到仓库**）。
+   - 群机器人只能发到群，不能私聊个人；建议建一个只有自己的日报群。
 3. 仓库 `Settings → Secrets and variables → Actions → New repository secret`，名字用 `WECOM_WEBHOOK`，值填完整 webhook 地址。
 4. 进 Actions 页面手动运行一次 `daily-etf-flow`。手动运行不校验“数据日期 = 今天”，方便测试；定时运行只在最新份额日期等于当天时发送，周末/节假日或数据未更新时自动跳过。
 5. 收到测试消息后保持默认 cron 即可。若交易所披露更晚，把 cron 从 `0 14 * * 1-5` 往后挪（例如 `0 15 * * 1-5`），或手动重跑。
@@ -255,6 +258,7 @@ etf_flow_monitor/
   config.json                  # 真实核心 ETF、基线、阈值
   config.demo.json             # 合成演示配置
   labels.csv                   # 公开事件窗口标签
+  docs/GITHUB_WECOM_SETUP.md   # GitHub + 企业微信保姆级教程
   .github/workflows/daily.yml  # 每日抓取 + 企业微信推送
   .gitignore                   # 不提交抓取缓存与 Python 缓存
   etf_monitor/
