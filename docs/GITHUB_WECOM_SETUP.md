@@ -112,6 +112,35 @@ git push -u origin main
 推送后打开仓库页面检查：应该能看到 `README.md`、`config.json`、`etf_monitor/`、`out/`、`.github/workflows/daily.yml` 等文件。  
 （`.github` 是隐藏目录，网页文件列表里可能不显示，但 Actions 页面会识别它。）
 
+### 如果 `gh` 在这台手机上启动失败：Deploy Key 方式
+
+部分 Android proot 环境里，Go 写的 `gh` 会报 `signal ... no signal stack` 或 `non-Go code disabled sigaltstack` 并退出。这时改用仓库级的 SSH Deploy Key，比给账号 token 更安全：
+
+1. 生成密钥（如果提示没有 `ssh-keygen`，先执行 `apt-get update && apt-get install -y openssh-client`）：
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_etf_flow -N '' -C 'dsh-etf-flow-deploy'
+cat ~/.ssh/id_ed25519_etf_flow.pub
+```
+
+2. 在 GitHub 新建**空**的公开仓库。
+3. 进入仓库 `Settings → Deploy keys → Add deploy key`：
+   - Title 随便写，例如 `DSH phone`；
+   - Key 粘贴上一步输出的**公钥**（整行，以 `ssh-ed25519` 开头）；
+   - 必须勾选 **Allow write access**；
+   - 点 `Add key`。
+4. 在本地配置远程并推送：
+
+```bash
+cd /root/workspace/etf_flow_monitor
+git remote add origin git@github.com:<你的用户名>/etf-flow-monitor.git
+git config core.sshCommand 'ssh -i ~/.ssh/id_ed25519_etf_flow -o IdentitiesOnly=yes'
+git push -u origin main
+```
+
+5. 推送成功后，可以在仓库 `Settings → Deploy keys` 删除这把 key，减少长期权限；以后需要再推送时重新生成即可。
+
 ### 路线 B（有电脑时）：GitHub Desktop
 
 如果你更愿意用鼠标：
