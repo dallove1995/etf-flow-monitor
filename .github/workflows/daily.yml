@@ -1,0 +1,105 @@
+name: daily-etf-flow
+
+on:
+  schedule:
+    # GitHub Actions cron 使用 UTC；14:00 UTC = 22:00 Asia/Shanghai
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-etf-flow
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: Asia/Shanghai
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Prepare cache directory
+        run: mkdir -p real_data/cache
+
+      - uses: actions/cache@v4
+        with:
+          path: real_data/cache
+          key: etf-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            etf-cache-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve dates
+        id: dates
+        run: |
+          echo "end=$(date +%F)" >> "$GITHUB_OUTPUT"
+          echo "run_url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Check webhook secret
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+        run: |
+          if [ -z "$WECOM_WEBHOOK" ]; then
+            echo "::error::缺少 Repository secret: WECOM_WEBHOOK"
+            exit 1
+          fi
+
+      - name: Fetch real data
+        run: |
+          python -m etf_monitor fetch \
+            --start 2025-06-03 \
+            --end "${{ steps.dates.outputs.end }}" \
+            --out data/real_etf_panel.csv \
+            --meta data/real_panel_meta.json \
+            --cache-dir real_data/cache \
+            --workers 4
+
+      - name: Compute signals
+        run: |
+          python -m etf_monitor run \
+            --input data/real_etf_panel.csv \
+            --config config.json \
+            --out out \
+            --label "GitHub Actions 每日抓取：交易所官方份额 + 天天基金净值 + 新浪行情"
+
+      - name: Backtest
+        run: |
+          python -m etf_monitor backtest \
+            --signals out/signals.csv \
+            --labels labels.csv \
+            --out out \
+            --config config.json
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf-flow-report-${{ github.run_id }}
+          path: |
+            out/
+            data/real_etf_panel.csv
+            data/real_panel_meta.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Send WeCom summary
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+        run: |
+          args=(--signals out/signals.csv --decomposition out/decomposition.csv --run-url "${{ steps.dates.outputs.run_url }}")
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            args+=(--require-today)
+          fi
+          python -m etf_monitor notify "${args[@]}"

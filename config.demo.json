@@ -1,0 +1,53 @@
+{
+  "buckets": {
+    "沪深300": {
+      "core_codes": [
+        "D300A",
+        "D300B",
+        "D300C",
+        "D300D"
+      ]
+    },
+    "中证500": {
+      "core_codes": [
+        "D500A",
+        "D500B",
+        "D500C"
+      ]
+    },
+    "中证1000": {
+      "core_codes": [
+        "D1000A",
+        "D1000B",
+        "D1000C"
+      ]
+    },
+    "创业板指": {
+      "core_codes": [
+        "DCYBA",
+        "DCYBB",
+        "DCYBC"
+      ]
+    }
+  },
+  "metrics": {
+    "baseline_window": 120,
+    "min_history": 60,
+    "use_robust_z": true,
+    "anomaly_z_floor": 0.5,
+    "anomaly_z_cap": 6.0,
+    "co_movement_floor": 0.5,
+    "persistence_min_z": 2.0,
+    "persistence_confirmed_streak": 2,
+    "suspect_z": 4.0,
+    "weights": {
+      "anomaly": 0.4,
+      "co_movement": 0.3,
+      "persistence": 0.3
+    },
+    "suspect_score": 70.0,
+    "suspect_co_movement": 0.75,
+    "estimate_window": 2,
+    "co_movement_mode": "count"
+  }
+}

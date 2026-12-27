@@ -1,0 +1,47 @@
+{
+  "buckets": {
+    "沪深300": {
+      "core_codes": ["510300", "510310", "510330", "159919"],
+      "index_symbol": "sh000300"
+    },
+    "中证500": {
+      "core_codes": ["510500", "512500", "159922"],
+      "index_symbol": "sh000905"
+    },
+    "中证1000": {
+      "core_codes": ["512100", "159845", "159633"],
+      "index_symbol": "sh000852"
+    },
+    "创业板指": {
+      "core_codes": ["159915", "159952", "159977"],
+      "index_symbol": "sz399006"
+    }
+  },
+  "analysis": {
+    "signal_start": "2026-01-01",
+    "decomposition_start": "2025-12-31"
+  },
+  "metrics": {
+    "baseline_window": 120,
+    "min_history": 60,
+    "baseline_mode": "fixed",
+    "baseline_start": "2025-06-03",
+    "baseline_end": "2025-12-31",
+    "use_robust_z": true,
+    "anomaly_z_floor": 0.5,
+    "anomaly_z_cap": 6.0,
+    "co_movement_floor": 0.5,
+    "persistence_min_z": 2.0,
+    "persistence_confirmed_streak": 2,
+    "suspect_z": 4.0,
+    "co_movement_mode": "value",
+    "weights": {
+      "anomaly": 0.4,
+      "co_movement": 0.3,
+      "persistence": 0.3
+    },
+    "suspect_score": 70.0,
+    "suspect_co_movement": 0.75,
+    "estimate_window": 2
+  }
+}
