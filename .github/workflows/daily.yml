@@ -74,13 +74,24 @@ jobs:
 
       - name: Fetch real data
         run: |
-          python -m etf_monitor fetch \
-            --start 2025-06-03 \
-            --end "${{ steps.dates.outputs.end }}" \
-            --out data/real_etf_panel.csv \
-            --meta data/real_panel_meta.json \
-            --cache-dir real_data/cache \
-            --workers 4
+          for attempt in 1 2 3 4; do
+            echo "=== data fetch attempt ${attempt}/4 ($(date '+%F %T')) ==="
+            if python -m etf_monitor fetch \
+              --start 2025-06-03 \
+              --end "${{ steps.dates.outputs.end }}" \
+              --out data/real_etf_panel.csv \
+              --meta data/real_panel_meta.json \
+              --cache-dir real_data/cache \
+              --workers 4; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "数据抓取失败，10 分钟后重试..."
+              sleep 600
+            fi
+          done
+          echo "::error::数据抓取连续 4 次失败"
+          exit 1
 
       - name: Compute signals
         run: |
