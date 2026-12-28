@@ -130,3 +130,33 @@ jobs:
             args+=(--require-today)
           fi
           python -m etf_monitor notify "${args[@]}"
+
+      - name: Send failure alert
+        if: failure() && github.event_name != 'push'
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          RUN_URL: ${{ steps.dates.outputs.run_url }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import requests
+
+          url = os.environ.get("WECOM_WEBHOOK", "").strip()
+          if not url:
+              print("WECOM_WEBHOOK 未设置，跳过失败提醒")
+              sys.exit(0)
+          run_url = os.environ.get("RUN_URL", "")
+          content = (
+              "**ETF 资金流日报失败**\n"
+              "本次运行没有生成日报，请检查 Actions 日志。\n"
+              f"[打开本次运行]({run_url})"
+          )
+          response = requests.post(
+              url,
+              json={"msgtype": "markdown", "markdown": {"content": content}},
+              timeout=20,
+          )
+          response.raise_for_status()
+          print("失败提醒已发送:", response.json().get("errcode"))
+          PY
