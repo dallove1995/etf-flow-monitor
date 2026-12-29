@@ -146,6 +146,7 @@ def notify(
     *,
     webhook_env: str = "WECOM_WEBHOOK",
     require_today: bool = False,
+    expect_date: str | date | None = None,
     dry_run: bool = False,
     run_url: str | None = None,
     now: datetime | None = None,
@@ -155,8 +156,9 @@ def notify(
     decomposition = pd.read_csv(decomposition_path)
     as_of = signals["date"].max().date()
     today = (now or datetime.now(SHANGHAI)).date()
-    if require_today and as_of != today:
-        print(f"最新份额日期 {as_of} 不是今天 {today}，跳过推送")
+    target_date = date.fromisoformat(str(expect_date)) if expect_date else today
+    if require_today and as_of != target_date:
+        print(f"最新份额日期 {as_of} 不是预期日期 {target_date}，跳过推送")
         return "skipped"
     content = build_daily_markdown(signals, decomposition, run_url=run_url)
     if dry_run:

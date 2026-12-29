@@ -110,7 +110,12 @@ def build_parser() -> argparse.ArgumentParser:
     notify.add_argument(
         "--require-today",
         action="store_true",
-        help="最新份额日期不是今天（Asia/Shanghai）时跳过推送",
+        help="最新份额日期不是预期日期（默认今天，Asia/Shanghai）时跳过推送",
+    )
+    notify.add_argument(
+        "--expect-date",
+        default=None,
+        help="配合 --require-today 使用：要求日报日期等于这个 YYYY-MM-DD",
     )
     notify.add_argument("--dry-run", action="store_true")
     notify.add_argument("--run-url", default=os.environ.get("RUN_URL"))
@@ -150,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.decomposition,
                 webhook_env=args.webhook_env,
                 require_today=args.require_today,
+                expect_date=args.expect_date,
                 dry_run=args.dry_run,
                 run_url=args.run_url,
             )

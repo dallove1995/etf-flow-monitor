@@ -225,6 +225,7 @@ https://github.com/<你的用户名>/<仓库名>/settings/secrets/actions
 - 企业微信群应在 `Send WeCom summary` 步骤之后收到一段日报；
 - Run 页面最下方 **Artifacts** 里能下载 `etf-flow-report-<run_id>`，里面有 `report.html`、`signals.csv` 等；
 - 手动触发**不检查**“数据日期是不是今天”，所以周末/白天手动测试也会发最新可用数据（例如周五的数据）；定时触发才会严格检查。
+- 抓取失败会自动重试最多 8 次（每次间隔 15 分钟）；仍失败会发一条企业微信失败提醒，不会再无声跳过。
 
 ---
 

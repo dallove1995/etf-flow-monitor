@@ -91,6 +91,26 @@ def test_notify_skips_stale_data():
         assert status == "skipped"
 
 
+def test_notify_can_match_expected_date_after_midnight():
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        signals_path = Path(tmp) / "signals.csv"
+        decomposition_path = Path(tmp) / "decomposition.csv"
+        _signals().to_csv(signals_path, index=False)
+        _decomposition().to_csv(decomposition_path, index=False)
+        status = notify(
+            signals_path,
+            decomposition_path,
+            require_today=True,
+            expect_date="2026-12-25",
+            dry_run=True,
+            now=datetime(2026, 12, 26, 0, 10),
+        )
+        assert status == "dry_run"
+
+
 def test_wecom_payload_format(monkeypatch):
     captured = {}
 
