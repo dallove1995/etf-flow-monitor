@@ -11,8 +11,8 @@ on:
       - "labels.csv"
       - "requirements.txt"
   schedule:
-    # GitHub Actions cron 使用 UTC；14:00 UTC = 22:00 Asia/Shanghai
-    - cron: "0 14 * * 1-5"
+    # 00:30 UTC = 08:30 Asia/Shanghai；周二至周六早上推送周一至周五的日报
+    - cron: "30 0 * * 2-6"
   workflow_dispatch:
 
 permissions:
@@ -127,7 +127,7 @@ jobs:
           retention-days: 14
 
       - name: Send WeCom summary
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[send-report]')
         env:
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: |
